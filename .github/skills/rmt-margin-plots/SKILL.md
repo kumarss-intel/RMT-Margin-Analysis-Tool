@@ -135,6 +135,8 @@ Chart parameters (`--chart-fields`, comma separated; all of them is the default)
 ### Thermal (DTR) logs
 
 Add `--dtr` when the logs are Thermal Experiment / Temp-Drift profiles (BCRH / BHRC).
+**DTR is verified for NVL only**: projects with `"dtr_verified": false` (WCL, RZL) refuse
+`--dtr` with exit 2 — tell the user it is not verified yet instead of retrying.
 Each log then yields two data sets: a Boot-temperature RMT and a Run-temperature RMT.
 For NVL these come from the `Temp Drift RMT Test` and `Rank Margin Tool` tasks, with
 `BootTemp` / `RunTemp` snapped to the nearest setpoint (0 or 90). For WCL (`dtr` rules in

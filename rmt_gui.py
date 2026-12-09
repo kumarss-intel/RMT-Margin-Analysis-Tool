@@ -55,6 +55,7 @@ from rmt_project import (
     project_label,
     project_param_aliases,
     project_dtr_rules,
+    project_dtr_verified,
     project_platform_variants,
     project_require_rmt_task,
     project_rmt_fallback_markers,
@@ -1574,7 +1575,7 @@ class RmtGuiApp:
         restored = self._restore_user_refs()
         self.status.set(f"Project set to {self.var_project.get()}."
                         + (" \u00b1Ref restored from your axis settings." if restored else ""))
-        self._refresh_preview()
+        self._on_profile_change()
 
     # ── spec-limit ±Ref (display only) ──────────────────────────────────
     def _set_spec_ref(self, param: str, side: str, value: str) -> None:
@@ -1625,6 +1626,11 @@ class RmtGuiApp:
         profile only affects log parsing (adds ``--dtr``); all downstream
         CSV/Excel/HTML/JMP generation is shared with the non-thermal path.
         """
+        dtr_ok = project_dtr_verified(self._project_key(), PROJECT_REGISTRY)
+        if hasattr(self, "cbo_profile"):
+            self.cbo_profile.configure(state="readonly" if dtr_ok else "disabled")
+        if not dtr_ok and self._profile_is_thermal():
+            self.var_profile.set(PROFILE_LABELS[PROFILE_NONTHERMAL])
         if self._profile_is_thermal():
             self.var_source.set(SRC_LOGS)
             hint = ("DTR (Dynamic Thermal Range): each log yields a Boot-temp RMT "
@@ -1634,6 +1640,9 @@ class RmtGuiApp:
             self._on_source_change()
         else:
             hint = "Standard (non-thermal) RMT extraction — original behaviour, unchanged."
+            if not dtr_ok:
+                hint += (f"\nNote: Thermal Experiment (DTR) is not verified for "
+                         f"{self.var_project.get()} yet \u2014 greyed out until validated.")
         if hasattr(self, "lbl_profile_hint"):
             self.lbl_profile_hint.configure(text=hint)
         self._refresh_preview()

@@ -16,7 +16,7 @@ from pathlib import Path
 
 from rmt_project import (
     TOOL_NAME, TOOL_SUBTITLE, TOOL_VERSION,
-    load_projects, project_label, project_rmt_limits,
+    load_projects, project_dtr_verified, project_label, project_rmt_limits,
 )
 
 # Configuration
@@ -78,7 +78,12 @@ def _prompt_project_profile(log_parsing: bool) -> None:
         match = [k for k in keys if raw.lower() in (k.lower(), project_label(k, reg).lower())]
         key = match[0] if match else key
     RUN_OPTIONS["project"] = key
-    if log_parsing:
+    RUN_OPTIONS["dtr"] = False
+    if log_parsing and not project_dtr_verified(key, reg):
+        print()
+        print(f"Note: Thermal Experiment (DTR) is not verified for {project_label(key, reg)} "
+              f"yet \u2014 using Non-Thermal.")
+    elif log_parsing:
         print()
         print("Experiment profile:")
         print("  1) Non-Thermal (single boot)  \u2190 default")
@@ -774,8 +779,8 @@ def cli_quick_commands():
          [f'{mq} --project WCL --input "LOG_FOLDER" --pattern "*.log"',
           f'  --outdir "OUT_FOLDER" {common} --chart-fields "{all_fields}"',
           f'  {jmp} {tmpl}']),
-        ("Thermal DTR (BCRH / BHRC logs)  [WCL or NVL]",
-         [f'{mq} --project WCL --dtr --input "DTR_FOLDER" --pattern "*.log"',
+        ("Thermal DTR (BCRH / BHRC logs)  [NVL only; WCL / RZL not verified yet]",
+         [f'{mq} --project NVL --dtr --input "DTR_FOLDER" --pattern "*.log"',
           f'  --outdir "OUT_FOLDER" {common} {jmp}']),
         ("Stage 5: JMP + PPT + HTML from an existing Extended CSV",
          [f'{mq} --project WCL --jmp-from-csv "OUT_FOLDER\\RMT_Combined_Extended.csv"',

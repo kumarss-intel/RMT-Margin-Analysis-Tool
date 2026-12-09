@@ -270,7 +270,7 @@ The wrapper will guide you through:
 | Switch | Default | Purpose |
 |--------|---------|---------|
 | `--project` | `NVL` (registry default) | Project from `projects.json` (key, code or name, e.g. `NVL`, `WCL`, `"Wildcat Lake"`); labels reports and selects the project rules (header aliases, block markers, RMT-task rule, DTR flow, platform variants, spec limits — see [Project-specific rules](#project-specific-rules---project)). Unknown value → exit 2 |
-| `--dtr` | False | Parse Thermal Experiment (DTR, BCRH/BHRC) logs: Boot-temp + Run-temp RMT per log (NVL: Temp Drift RMT Test + Rank Margin Tool; WCL: first / last Rank Margin Tool run, temps from BCRH / BHRC in the file name) |
+| `--dtr` | False | Parse Thermal Experiment (DTR, BCRH/BHRC) logs: Boot-temp + Run-temp RMT per log (NVL: Temp Drift RMT Test + Rank Margin Tool). **NVL only**: WCL / RZL are not verified yet and exit 2 |
 | `--version` | - | Print the MarginIQ version |
 | `--input` | *required* | Path(s) to input folder(s) or file(s) |
 | `--pattern` | `*.txt` | File glob pattern (when input is folder) |
@@ -560,7 +560,7 @@ python "rmt_log_pipeline.py" `
 | Switch | Default | Purpose |
 |--------|---------|---------|
 | `--project` | `NVL` (registry default) | Project from `projects.json` (key, code or name, e.g. `NVL`, `WCL`, `"Wildcat Lake"`); labels reports and selects the project rules (header aliases, block markers, RMT-task rule, DTR flow, platform variants, spec limits — see [Project-specific rules](#project-specific-rules---project)). Unknown value → exit 2 |
-| `--dtr` | False | Parse Thermal Experiment (DTR, BCRH/BHRC) logs: Boot-temp + Run-temp RMT per log (NVL: Temp Drift RMT Test + Rank Margin Tool; WCL: first / last Rank Margin Tool run, temps from BCRH / BHRC in the file name) |
+| `--dtr` | False | Parse Thermal Experiment (DTR, BCRH/BHRC) logs: Boot-temp + Run-temp RMT per log (NVL: Temp Drift RMT Test + Rank Margin Tool). **NVL only**: WCL / RZL are not verified yet and exit 2 |
 | `--version` | - | Print the MarginIQ version |
 | `--input` | *required* | Path(s) to input folder(s) or file(s) |
 | `--pattern` | `*.txt` | File glob pattern (when input is folder) |

@@ -45,6 +45,7 @@ from rmt_project import (
     project_param_aliases,
     project_platform_variants,
     project_dtr_rules,
+    project_dtr_verified,
     project_require_rmt_task,
     project_rmt_fallback_markers,
     project_rmt_limits,
@@ -5804,6 +5805,11 @@ def main() -> int:
     if _project_key is None:
         print(f"Unknown --project '{args.project}'. Known projects: "
               f"{', '.join(_registry['projects'])} (see projects.json).")
+        return 2
+    if args.dtr and not project_dtr_verified(_project_key, _registry):
+        print(f"--dtr is not available for {project_label(_project_key, _registry)}: "
+              f"Thermal Experiment (DTR) is not verified for this project yet "
+              f"(projects.json 'dtr_verified': false).")
         return 2
     set_param_aliases(project_param_aliases(_project_key, _registry))
     set_rmt_fallback_markers(project_rmt_fallback_markers(_project_key, _registry))

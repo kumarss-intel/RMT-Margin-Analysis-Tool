@@ -89,11 +89,11 @@ call "%MIQ%" --project WCL --input "D:\lab\WCL\WCL_DDR5_RVP\5600_g4.log" ^
 :: NVL DTR: Temp Drift RMT Test + Rank Margin Tool, temps from PHY Temperature1
 call "%MIQ%" --project NVL --dtr --input "D:\lab\NVL\DTR" --pattern "*.log" ^
   --outdir "D:\results\NVL_DTR" --no-ask-chart-approval --no-update-check
-
-:: WCL DTR: first / last Rank Margin Tool run, temps from BCRH / BHRC in the file name
-call "%MIQ%" --project WCL --dtr --input "D:\lab\WCL\Thermal_DTR_Logs" --pattern "*.log" ^
-  --outdir "D:\results\WCL_DTR" --no-ask-chart-approval --no-update-check
 ```
+
+> **Note:** Thermal DTR is verified for **NVL only**. For WCL and RZL it is **not verified yet**
+> (`"dtr_verified": false` in `projects.json`): `--dtr` exits with code 2 and the GUI greys out
+> the *Thermal Experiment (DTR)* profile. It is unblocked once validated.
 
 ### 3.3 With JMP charts (GUI Stage 3 / 4)
 
@@ -199,7 +199,7 @@ Run `marginiq.cmd --help` for the built-in help.
 | `--project KEY` | `NVL` (registry default) | Project key, code or name from `projects.json` (`NVL`, `WCL`, `RZL`, `"Wildcat Lake"`). Selects the parsing rules ([section 6](#6-what---project-changes-nvl-vs-wcl)). Unknown → exit 2 |
 | `--input PATH [PATH …]` | – | Log files and/or folders (folders are searched recursively). Required unless `--jmp-from-csv`, `--jmp-from-excel` or `--ppt-from-charts` is used |
 | `--pattern GLOB` | `*.txt` | File mask for folders. Several masks: `"*.log;*.txt"` |
-| `--dtr` / `--no-dtr` | off | Thermal Experiment (BCRH / BHRC): Boot-temperature + Run-temperature RMT per log |
+| `--dtr` / `--no-dtr` | off | Thermal Experiment (BCRH / BHRC): Boot-temperature + Run-temperature RMT per log. **NVL only** for now; WCL / RZL are not verified yet and exit 2 |
 | `--outdir DIR` | **required** | Output folder (created if missing) |
 | `--excel-name NAME` | `RMT_Extraction.xlsx` | Excel file name |
 | `--ppt-name NAME` | `RMT_Summary.pptx` | Native PPT file name. The JMP deck is `<stem>_JMP_Charts.pptx` |
@@ -238,7 +238,7 @@ All rules live in [`projects.json`](projects.json); no code change is needed for
 | RMT block | `START_RMT` per rank (`Mc0.C0.R0`) | `START_RMT` (DDR5 RVP) or `START_BYTE_RMT` per byte-rank (`Mc0.C0.B0.R0`, LPDDR5 RVP); header `RxVref` = `RxDqVrefByte` |
 | Which blocks count | Inside the *Rank Margin Tool* task. Logs without task markers (consolidated snippets) are read anywhere | **Only** inside *Rank Margin Tool -- Started … SUCCEEDED*. Per-training-step "Composite UI" blocks are never plotted. A log without that data prints `[warn] … NO RMT DATA …` and is skipped |
 | Platform variant | – | `WCL DDR5 RVP` / `WCL LPDDR5 RVP`, decoded from the log (HTML header + Platform tab, PPT) |
-| `--dtr` flow | *Temp Drift RMT Test* (boot) + *Rank Margin Tool* (run), temps from `PHY Temperature1` | First / last *Rank Margin Tool* run (`x 0xdd44` re-runs), temps from **BCRH** (0 → 90 °C) / **BHRC** (90 → 0 °C) in the file name |
+| `--dtr` flow | *Temp Drift RMT Test* (boot) + *Rank Margin Tool* (run), temps from `PHY Temperature1` | **Not verified yet (blocked).** Rules in place: first / last *Rank Margin Tool* run (`x 0xdd44` re-runs), temps from **BCRH** (0 → 90 °C) / **BHRC** (90 → 0 °C) in the file name |
 | ±Ref lines | Axis JSON (default ±10) | **Spec RMT limits** for the log's memory type + frequency (PTL/WCL limits table). `--no-rmt-limits` restores the axis JSON ±Ref |
 
 WCL spec limits, in ticks (L = H). Mail columns: RdT, WrT, RdV, WrV, CmdT, CmdV. The full

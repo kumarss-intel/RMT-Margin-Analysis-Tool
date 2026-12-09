@@ -55,10 +55,10 @@ You can drive it in three ways:
 
 | Area | Change |
 |------|--------|
-| WCL log formats | **LPDDR5 RVP** (`START_BYTE_RMT`, per byte-rank `Mc0.C0.B0.R0`, header `RxVref`) and **DDR5 RVP** (`START_RMT` per rank). Validated with LP5 (7467 MT/s), DDR5 (5600 MT/s) and DDR5 thermal DTR logs. |
+| WCL log formats | **LPDDR5 RVP** (`START_BYTE_RMT`, per byte-rank `Mc0.C0.B0.R0`, header `RxVref`) and **DDR5 RVP** (`START_RMT` per rank). Validated with LP5 (7467 MT/s) and DDR5 (5600 MT/s) logs. |
 | Only real RMT data | For WCL, data is taken **only** from inside *Rank Margin Tool -- Started … SUCCEEDED*. The "Composite UI" margin checks that MRC prints after every training step are never plotted. A log whose Rank Margin Tool never ran (or printed no block) gets `[warn] … NO RMT DATA … file skipped`; if no file has data the run exits with code 2. |
 | Platform variant | **WCL DDR5 RVP** / **WCL LPDDR5 RVP**, decoded from the log (`DDR5 CSODIMM` / `LPDDR5X Memory Down`, `Detected board:`), shown in the HTML header, the Platform tab and the PPT. LPDDR5X memory-down parts are decoded (type, ranks, width, size). |
-| WCL thermal (DTR) | `--dtr` uses the first and last *Rank Margin Tool* run (`x 0xdd44` re-runs) as Boot / Run RMT. Temperatures come from the **BCRH / BHRC** tag anywhere in the file name, because WCL logs print no usable PHY temperature. |
+| WCL thermal (DTR) | **Not verified yet** — the *Thermal Experiment (DTR)* profile is greyed out and `--dtr` exits 2 until validated (same for RZL). Rules kept for then: first and last *Rank Margin Tool* run (`x 0xdd44` re-runs) as Boot / Run RMT, temperatures from the **BCRH / BHRC** tag in the file name. |
 | **Spec RMT limits** | PTL/WCL limits table (DDR5 3200–7200, LPDDR5 2400–9600 MT/s) in `projects.json`. The limit for the memory type + frequency **read from each log** becomes the ±Ref line in JMP / HTML / PPT, and a **Spec RMT Limits** PASS/FAIL table is added (HTML Overview card, PPT slide, `rmt_metadata.json` → `rmt_limits`). `--no-rmt-limits` or the Tab 2 checkbox switches it off. See [WCL spec RMT limits](#wcl-spec-rmt-limits-rmt_limits). |
 | Axis auto-fit | The GUI recalculates Min / Max / Inc from **each new log's data** as soon as Stage 1 finishes (no stale ranges from the previous log). WCL fills ±Ref with the spec limits. The CLI prints `[warn] JMP axis hides data …` when an axis JSON would clip points. |
 | Log capture gaps | A GREEN MRC task whose end line was lost by the serial capture is shown as **INCOMPLETE** (not RUNNING), with a log-gap alert in the Training Steps tab and PPT, and a `[warn]` line. |
@@ -382,7 +382,7 @@ marginiq.cmd --project WCL --input "C:\path\to\logs" --pattern "*.log" ^
 | Key flags | Purpose |
 |-----------|---------|
 | `--project NVL\|WCL\|RZL\|"Wildcat Lake"` | Platform from `projects.json` (default: registry default, `NVL`). Selects that platform's parsing rules |
-| `--dtr` | Thermal Experiment (BCRH / BHRC): Boot-temp and Run-temp RMT per log (NVL and WCL flows) |
+| `--dtr` | Thermal Experiment (BCRH / BHRC): Boot-temp and Run-temp RMT per log. NVL only; WCL / RZL not verified yet (exit 2) |
 | `--chart-fields a,b,c` | Parameters to chart (omit for all) |
 | `--generate-jmp-charts --jmp-exe <exe>` | JMP PNG charts and the JMP PPT |
 | `--no-rmt-limits` | WCL: use the axis-config ±Ref instead of the spec RMT limits |
@@ -477,15 +477,18 @@ built-in behaviour.
   `rmt_markers` lists the accepted block markers. `temps_from_filename` takes the Boot / Run
   temperatures from the BCRH (0 → 90 °C) or BHRC (90 → 0 °C) tag anywhere in the file name,
   because these logs print no usable PHY temperature.
+- **`dtr_verified`** (default `true`) set to `false` greys out the *Thermal Experiment (DTR)*
+  profile in the GUI and makes `--dtr` exit 2. WCL and RZL are `false` until DTR is validated
+  for them; set it to `true` (or remove it) to unblock.
 
 #### WCL log support status
 
 | WCL log type | Status |
 | --- | --- |
 | LPDDR5 RVP, non-thermal single boot | Supported: the per-byte `START_BYTE_RMT` block inside the "Rank Margin Tool" task. Validated with `teraterm_17092026.log` (board `WCL LP5 RVP2`, 7467 MT/s). Logs without that task (e.g. `13082026_lp5_siv_minibios.log`) are flagged `NO RMT DATA` and skipped. |
-| DDR5 RVP, thermal DTR (`--dtr`, BCRH / BHRC) | Supported (`dtr` rules above) |
+| DDR5 RVP, thermal DTR (`--dtr`, BCRH / BHRC) | **Not verified yet** — blocked (`"dtr_verified": false`): GUI profile greyed out, `--dtr` exits 2. The `dtr` rules above are kept for when it is validated. |
 | DDR5 RVP, non-thermal single boot | Supported. Same layout as NVL: per-rank `START_RMT` blocks, where only the block inside the "Rank Margin Tool" task is used and the per-training-step Composite-UI blocks are ignored. Validated with `WCL_DDR5_RVP\5600_g4.log` (board `WCL R DDR5 RVP3`). |
-| LPDDR5 RVP, thermal DTR | Not yet seen; the `dtr` rules apply if the flow matches the DDR5 one. |
+| LPDDR5 RVP, thermal DTR | Not verified yet (blocked, as above). |
 
 NVL (NVL-S and NVL-HX, DDR5 only) uses the built-in `START_RMT` and DTR flows unchanged.
 

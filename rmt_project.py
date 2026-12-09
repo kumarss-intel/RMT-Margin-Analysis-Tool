@@ -37,9 +37,11 @@ _FALLBACK_REGISTRY: dict[str, Any] = {
                 "dtr": {"layout": "rmt_task_runs",
                         "rmt_markers": ["START_RMT", "START_BYTE_RMT"],
                         "temps_from_filename": True},
+                "dtr_verified": False,
                 "axis_config": "jmp_axis_settings.json"},
         "RZL": {"name": "Razor Lake", "code": "RZL", "memory": "DDR5",
-                "param_aliases": {}, "axis_config": "jmp_axis_settings_rzl.json"},
+                "param_aliases": {}, "dtr_verified": False,
+                "axis_config": "jmp_axis_settings_rzl.json"},
     },
 }
 
@@ -145,6 +147,11 @@ def project_dtr_rules(key: str | None, registry: dict[str, Any] | None = None) -
     """
     rules = get_project(key, registry).get("dtr")
     return dict(rules) if isinstance(rules, dict) else {}
+
+
+def project_dtr_verified(key: str | None, registry: dict[str, Any] | None = None) -> bool:
+    """False = Thermal Experiment (DTR) not yet validated for the project (GUI greys it, CLI refuses --dtr)."""
+    return bool(get_project(key, registry).get("dtr_verified", True))
 
 
 def project_platform_variants(key: str | None,

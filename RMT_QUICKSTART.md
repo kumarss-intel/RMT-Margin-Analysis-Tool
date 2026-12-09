@@ -200,11 +200,14 @@ marginiq.cmd --project NVL --input "C:\path\to\logs" --pattern "*.log" --outdir 
 marginiq.cmd --project WCL --input "C:\path\to\wcl_logs" --pattern "*.log" --outdir "C:\path\to\output" --no-ask-chart-approval
 ```
 
-### Thermal DTR (BCRH / BHRC), NVL or WCL:
+### Thermal DTR (BCRH / BHRC), NVL only:
 
 ```bat
-marginiq.cmd --project WCL --dtr --input "C:\path\to\dtr_logs" --pattern "*.log" --outdir "C:\path\to\output" --no-ask-chart-approval
+marginiq.cmd --project NVL --dtr --input "C:\path\to\dtr_logs" --pattern "*.log" --outdir "C:\path\to\output" --no-ask-chart-approval
 ```
+
+> Thermal DTR is **not verified yet** for WCL and RZL: `--dtr` is refused (exit 2) and the GUI
+> profile is greyed out until it is validated.
 
 Replace `C:\path\to\…` with your folders. Check the result with `echo %ERRORLEVEL%`
 (0 = OK, 1 = no files, 2 = error / no RMT data, 4 = `--jmp-exe` missing, 5 = JMP failed).
