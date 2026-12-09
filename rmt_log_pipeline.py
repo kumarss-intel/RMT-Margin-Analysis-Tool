@@ -4225,6 +4225,56 @@ def _build_odt_html_section(platform_infos: list[dict] | None) -> list[str]:
     return parts
 
 
+# Bootstrap / Chart.js are inlined into RMT_Report.html so the report also works
+# offline and inside previews that block external scripts (VS Code, Outlook,
+# Teams, SharePoint: "Chart is not defined"). The CDN is only a fallback.
+_VENDOR_DIR = Path(__file__).resolve().parent / "assets" / "vendor"
+_VENDOR_ASSETS = {
+    "bootstrap_css": ("bootstrap.min.css",
+                      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"),
+    "bootstrap_js": ("bootstrap.bundle.min.js",
+                     "https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"),
+    "chart_js": ("chart.umd.js",
+                 "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"),
+}
+_vendor_warned: set[str] = set()
+
+# Runs after Chart.js: if it still failed to load, show a notice per chart
+# instead of letting the first `new Chart(...)` stop every script in the report.
+_CHART_FALLBACK_JS = (
+    "if(typeof Chart==='undefined'){window.Chart=function(cv){try{"
+    "const p=cv&&cv.parentNode;"
+    "if(p&&!p.querySelector('.chart-na')){const m=document.createElement('div');"
+    "m.className='chart-na alert alert-warning small m-2';"
+    "m.textContent='Chart unavailable: the Chart.js library could not be loaded "
+    "(offline or blocked by this viewer). Open the report in Edge or Chrome.';"
+    "p.appendChild(m);}if(cv)cv.style.display='none';}catch(e){}"
+    "return{destroy(){}};};}"
+)
+
+
+def _vendor_tag(kind: str) -> str:
+    """Return an inline <style>/<script> for a vendored library, or a CDN tag
+    if the file under assets/vendor is missing or unreadable."""
+    file_name, cdn_url = _VENDOR_ASSETS[kind]
+    is_css = file_name.endswith(".css")
+    try:
+        text = (_VENDOR_DIR / file_name).read_text(encoding="utf-8")
+    except (FileNotFoundError, PermissionError, OSError) as err:
+        if file_name not in _vendor_warned:
+            _vendor_warned.add(file_name)
+            print(f"[warn] {_VENDOR_DIR / file_name} not readable ({err}); "
+                  f"RMT_Report.html will load it from {cdn_url} (needs internet).")
+        if is_css:
+            return f'<link rel="stylesheet" href="{cdn_url}">'
+        return f'<script src="{cdn_url}"></script>'
+    if is_css:
+        # @charset is only valid in a stylesheet file, not inside <style>.
+        text = re.sub(r'^\s*@charset\s+"[^"]*";', "", text)
+        return "<style>" + text.replace("</style", "<\\/style") + "</style>"
+    return "<script>" + text.replace("</script", "<\\/script") + "</script>"
+
+
 def generate_html_report(
     path: Path,
     rows: list[dict[str, Any]],
@@ -4642,7 +4692,7 @@ def generate_html_report(
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
         f"<title>{TOOL_NAME} \u2014 RMT Margin Analysis Report"
         + (f" \u2014 {_html.escape(project_name)}" if project_name else "") + "</title>",
-        '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">',
+        _vendor_tag("bootstrap_css"),
         "<style>",
         "body{background:#f0f4f8;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;}",
         ".rmt-hdr{background:linear-gradient(135deg,#0071C5,#004E8C);color:#fff;padding:26px 40px 20px;}",
@@ -4958,9 +5008,10 @@ def generate_html_report(
         + (f' &mdash; {_html.escape(project_name)}' if project_name else '')
         + ' &mdash; ' + generated + "</div>",
 
-        # CDN scripts
-        '<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>',
-        '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>',
+        # Libraries (inlined from assets/vendor; CDN only as a fallback)
+        _vendor_tag("bootstrap_js"),
+        _vendor_tag("chart_js"),
+        "<script>" + _CHART_FALLBACK_JS + "</script>",
 
         # Embedded data + JS
         "<script>",
@@ -5548,7 +5599,25 @@ function jmpReset(){
     print(f"HTML report saved: {path}")
 
 
+def _make_console_output_safe() -> None:
+    """Stop prints of emoji / symbols from crashing redirected runs.
+
+    When stdout/stderr are piped or captured on Windows they fall back to the
+    ANSI code page (cp1252), which cannot encode the status emoji, so the first
+    such print raised UnicodeEncodeError and aborted the run (e.g. right before
+    JMP started). Unencodable characters are now replaced instead; the stream
+    encoding itself is unchanged, so PYTHONIOENCODING=utf-8 still yields UTF-8."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def main() -> int:
+    _make_console_output_safe()
     parser = argparse.ArgumentParser(
         description=f"{TOOL_NAME} {TOOL_VERSION} - {TOOL_SUBTITLE}: extract RMT data from MRC logs",
         epilog=("Guides: 'marginiq.cmd --guide [readme|quickstart|cli|install|pipeline|"

@@ -312,7 +312,10 @@ In `--outdir`, the script creates:
   (frozen-column explorer with PASS/WARN/FAIL status, heatmap, numeric filters `<15` / `10..20`,
   Margins / Window width / Slack-vs-Ref views, Copy / CSV export, and an A → B **Δ Drift
   Comparison**, e.g. Boot → Run RMT, BCRH vs BHRC or 4800 vs 5200).
-  The report needs no jQuery / DataTables; only Bootstrap and Chart.js are loaded from the CDN.
+  The report needs no jQuery / DataTables. Bootstrap 5.3.2 and Chart.js 4.4.0 are embedded in
+  the file from `assets/vendor/` (MIT licences there), so it works offline and in previews that
+  block external scripts (VS Code, Outlook, Teams). If those files are missing, the pipeline prints
+  a `[warn]` and the report falls back to loading them from the CDN.
   The **Platform** tab opens with a **DRAM Die & Process Node** card per unique part number:
   - Step 1: part-number decode and node identification.
   - Step 2: node metrics (geometry, capacitor, lithography, transistor / refresh, interface).

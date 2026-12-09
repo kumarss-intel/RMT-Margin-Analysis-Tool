@@ -56,12 +56,12 @@
     "TxDqDelay": {
       "plus": {
         "min": 8,
-        "max": 22,
+        "max": 26,
         "inc": 2,
         "ref_line": 10
       },
       "minus": {
-        "min": -22,
+        "min": -26,
         "max": -8,
         "inc": 2,
         "ref_line": -10
@@ -69,27 +69,27 @@
     },
     "RxDqVrefByte": {
       "plus": {
-        "min": 5,
-        "max": 60,
-        "inc": 5,
+        "min": 0,
+        "max": 80,
+        "inc": 10,
         "ref_line": 10
       },
       "minus": {
-        "min": -60,
-        "max": -5,
-        "inc": 5,
+        "min": -80,
+        "max": 0,
+        "inc": 10,
         "ref_line": -10
       }
     },
     "TxVref": {
       "plus": {
         "min": 5,
-        "max": 35,
+        "max": 50,
         "inc": 5,
         "ref_line": 10
       },
       "minus": {
-        "min": -35,
+        "min": -50,
         "max": -5,
         "inc": 5,
         "ref_line": -10
@@ -97,29 +97,29 @@
     },
     "ClkGrpPi": {
       "plus": {
-        "min": 5,
-        "max": 55,
-        "inc": 5,
+        "min": 0,
+        "max": 70,
+        "inc": 10,
         "ref_line": 10
       },
       "minus": {
-        "min": -55,
-        "max": -5,
-        "inc": 5,
+        "min": -70,
+        "max": 0,
+        "inc": 10,
         "ref_line": -10
       }
     },
     "CmdVref": {
       "plus": {
-        "min": 8,
-        "max": 28,
-        "inc": 2,
+        "min": 5,
+        "max": 40,
+        "inc": 5,
         "ref_line": 10
       },
       "minus": {
-        "min": -28,
-        "max": -8,
-        "inc": 2,
+        "min": -40,
+        "max": -5,
+        "inc": 5,
         "ref_line": -10
       }
     }

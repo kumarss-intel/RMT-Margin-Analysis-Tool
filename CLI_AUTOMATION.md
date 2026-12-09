@@ -357,7 +357,7 @@ redirected safely.
 |----------|--------|
 | `MARGINIQ_NO_UPDATE_CHECK=1` | Never contact the git server (same as `--no-update-check` on every run) |
 | `MARGINIQ_UPDATE_CHECK_HOURS=<h>` | Update-check interval (default 24) |
-| `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` | Set by `marginiq.cmd`. Set them yourself when calling `python.exe` directly with redirected output |
+| `PYTHONUTF8=1`, `PYTHONIOENCODING=utf-8` | Set by `marginiq.cmd`. Optional when calling `python.exe` directly with redirected output: without them the run still works, but the console status symbols print as `?` |
 | `RMT_PPT_TEMPLATE=<pptx>` | Default template for the interactive runner (`rmt_pipeline_runner.py`) only |
 
 ---
