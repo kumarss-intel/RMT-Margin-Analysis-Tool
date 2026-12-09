@@ -196,7 +196,7 @@ Run `marginiq.cmd --help` for the built-in help.
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--project KEY` | `NVL` (registry default) | Project key, code or name from `projects.json` (`NVL`, `WCL`, `"Wildcat Lake"`). Selects the parsing rules ([section 6](#6-what---project-changes-nvl-vs-wcl)). Unknown → exit 2 |
+| `--project KEY` | `NVL` (registry default) | Project key, code or name from `projects.json` (`NVL`, `WCL`, `RZL`, `"Wildcat Lake"`). Selects the parsing rules ([section 6](#6-what---project-changes-nvl-vs-wcl)). Unknown → exit 2 |
 | `--input PATH [PATH …]` | – | Log files and/or folders (folders are searched recursively). Required unless `--jmp-from-csv`, `--jmp-from-excel` or `--ppt-from-charts` is used |
 | `--pattern GLOB` | `*.txt` | File mask for folders. Several masks: `"*.log;*.txt"` |
 | `--dtr` / `--no-dtr` | off | Thermal Experiment (BCRH / BHRC): Boot-temperature + Run-temperature RMT per log |

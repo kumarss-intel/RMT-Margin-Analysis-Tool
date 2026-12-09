@@ -1,0 +1,127 @@
+{
+  "_comment": "JMP Chart Axis Settings for Razor Lake (RZL). Based on the NVL defaults, widened for RxDqsDelay / TxDqDelay / RxDqVrefByte to cover RZL QDF L669 margins.",
+  "defaults": {
+    "inc": 5,
+    "minor_ticks": 0,
+    "show_major_grid": 1,
+    "show_minor_grid": 1,
+    "ref_line_plus_color": "Medium Light Red",
+    "ref_line_minus_color": "Blue",
+    "ref_line_plus": 10,
+    "ref_line_minus": -10
+  },
+  "parameters": {
+    "RecEnDelay": {
+      "plus": {
+        "min": 5,
+        "max": 35,
+        "inc": 5,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -35,
+        "max": -5,
+        "inc": 5,
+        "ref_line": -10
+      }
+    },
+    "TxDqsDelay": {
+      "plus": {
+        "min": 5,
+        "max": 35,
+        "inc": 5,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -35,
+        "max": -5,
+        "inc": 5,
+        "ref_line": -10
+      }
+    },
+    "RxDqsDelay": {
+      "plus": {
+        "min": 8,
+        "max": 30,
+        "inc": 2,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -30,
+        "max": -8,
+        "inc": 2,
+        "ref_line": -10
+      }
+    },
+    "TxDqDelay": {
+      "plus": {
+        "min": 8,
+        "max": 30,
+        "inc": 2,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -30,
+        "max": -8,
+        "inc": 2,
+        "ref_line": -10
+      }
+    },
+    "RxDqVrefByte": {
+      "plus": {
+        "min": 0,
+        "max": 100,
+        "inc": 10,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -100,
+        "max": 0,
+        "inc": 10,
+        "ref_line": -10
+      }
+    },
+    "TxVref": {
+      "plus": {
+        "min": 5,
+        "max": 50,
+        "inc": 5,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -50,
+        "max": -5,
+        "inc": 5,
+        "ref_line": -10
+      }
+    },
+    "ClkGrpPi": {
+      "plus": {
+        "min": 0,
+        "max": 70,
+        "inc": 10,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -70,
+        "max": 0,
+        "inc": 10,
+        "ref_line": -10
+      }
+    },
+    "CmdVref": {
+      "plus": {
+        "min": 5,
+        "max": 40,
+        "inc": 5,
+        "ref_line": 10
+      },
+      "minus": {
+        "min": -40,
+        "max": -5,
+        "inc": 5,
+        "ref_line": -10
+      }
+    }
+  }
+}

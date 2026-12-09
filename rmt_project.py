@@ -38,6 +38,8 @@ _FALLBACK_REGISTRY: dict[str, Any] = {
                         "rmt_markers": ["START_RMT", "START_BYTE_RMT"],
                         "temps_from_filename": True},
                 "axis_config": "jmp_axis_settings.json"},
+        "RZL": {"name": "Razor Lake", "code": "RZL", "memory": "DDR5",
+                "param_aliases": {}, "axis_config": "jmp_axis_settings_rzl.json"},
     },
 }
 

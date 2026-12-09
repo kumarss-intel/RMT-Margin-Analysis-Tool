@@ -381,7 +381,7 @@ marginiq.cmd --project WCL --input "C:\path\to\logs" --pattern "*.log" ^
 
 | Key flags | Purpose |
 |-----------|---------|
-| `--project NVL\|WCL\|"Wildcat Lake"` | Platform from `projects.json` (default: registry default, `NVL`). Selects that platform's parsing rules |
+| `--project NVL\|WCL\|RZL\|"Wildcat Lake"` | Platform from `projects.json` (default: registry default, `NVL`). Selects that platform's parsing rules |
 | `--dtr` | Thermal Experiment (BCRH / BHRC): Boot-temp and Run-temp RMT per log (NVL and WCL flows) |
 | `--chart-fields a,b,c` | Parameters to chart (omit for all) |
 | `--generate-jmp-charts --jmp-exe <exe>` | JMP PNG charts and the JMP PPT |
